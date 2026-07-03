@@ -1,13 +1,11 @@
-import { useHabits, type Habit } from "../context/useHabits"
-import { Button } from "./Button"
 import { format, isFuture, isSameDay, subDays } from "date-fns"
+import { Button } from "./Button"
+import { useHabits, type Habit } from "../context/useHabits"
+import { useWeek } from "../context/useWeek"
 
-type HabitListProps = {
-  visibleDates: Date[]
-}
-
-export function HabitList({ visibleDates }: HabitListProps) {
+export function HabitList() {
   const { habits } = useHabits()
+  const { visibleDates } = useWeek()
 
   if (habits.length === 0) {
     return (
@@ -41,7 +39,7 @@ function HabitItem({ habit, visibleDates }: HabitItemProps) {
         <div className="flex gap-3 items-center">
           <span className="font-medium">{habit.name}</span>
           {streak !== 0 && (
-            <span className="text-sm text-amber-400">🔥 {streak}</span>
+            <span className="text-sm text-amber-400">Streak {streak}</span>
           )}
         </div>
         <Button
@@ -75,15 +73,12 @@ function HabitItem({ habit, visibleDates }: HabitItemProps) {
 }
 
 function getStreak(completions: Date[]) {
-  let streak = 0
-  let date = new Date()
-  console.log(completions)
+  const completedDays = new Set(
+    completions.map(date => format(date, "yyyy-MM-dd"))
+  )
 
-  while (completions.some(c => isSameDay(c, date))) {
-    streak++
-    date = subDays(date, 1)
-  }
-  console.log("checking", date)
-
-  return streak
+  return Array.from(
+    { length: completedDays.size + 1 },
+    (_, index) => format(subDays(new Date(), index), "yyyy-MM-dd")
+  ).findIndex(day => !completedDays.has(day))
 }
