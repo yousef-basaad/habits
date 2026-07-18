@@ -4,9 +4,15 @@ export type Habit = { id: string; name: string; completions: Date[] }
 
 type Context = {
   habits: Habit[]
-  addHabit: (name: string) => Promise<void>
+  isAddingHabit: boolean
+  isLoading: boolean
+  errorMessage: string | null
+  pendingCompletionKeys: Set<string>
+  deletingHabitIds: Set<string>
+  addHabit: (name: string) => Promise<boolean>
   deleteHabit: (id: string) => Promise<void>
   toggleHabit: (id: string, date: Date) => Promise<void>
+  clearError: () => void
 }
 
 export const HabitContext = createContext<null | Context>(null)

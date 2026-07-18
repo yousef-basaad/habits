@@ -10,10 +10,12 @@ type ButtonProps = {
 export function Button({
   variant = "primary",
   className,
+  type = "button",
   ...props
 }: ButtonProps) {
   return (
     <button
+      type={type}
       {...props}
       className={twMerge(
         "transition-colors rounded px-2 py-1 disabled:opacity-30 disabled:cursor-not-allowed",

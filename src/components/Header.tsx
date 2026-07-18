@@ -1,17 +1,22 @@
 import { format, isToday } from "date-fns"
 import { useHabits } from "../context/useHabits"
-import { useWeek } from "../context/useWeek"
 import { Button } from "./Button"
 
-export function Header() {
+type HeaderProps = {
+  visibleDates: Date[]
+  onNext: () => void
+  onPrev: () => void
+}
+
+export function Header({ visibleDates, onNext, onPrev }: HeaderProps) {
   const { habits } = useHabits()
-  const { visibleDates, nextWeek, prevWeek } = useWeek()
 
   const doneToday = habits.filter(h =>
     h.completions.some(c => isToday(c)),
   ).length
 
-  const dateRange = `${format(visibleDates[0], "MMM d")} - ${format(visibleDates.at(-1)!, "MMM d")}`
+  const lastVisibleDate = visibleDates[visibleDates.length - 1]
+  const dateRange = `${format(visibleDates[0], "MMM d")} - ${format(lastVisibleDate, "MMM d")}`
 
   return (
     <header className="flex items-center justify-between">
@@ -25,9 +30,9 @@ export function Header() {
       <div className="flex flex-col gap-1 items-end">
         <span className="text-zinc-400 text-sm">{dateRange}</span>
         <div className="flex items-center gap-3">
-          <Button onClick={prevWeek}>Prev</Button>
+          <Button onClick={onPrev}>Prev</Button>
           <Button
-            onClick={nextWeek}
+            onClick={onNext}
             disabled={visibleDates.some(d => isToday(d))}
           >
             Next
